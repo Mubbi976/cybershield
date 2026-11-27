@@ -1,0 +1,6 @@
+<?php
+require_once __DIR__.'/../config/app.php';require_once __DIR__.'/../config/database.php';require_once __DIR__.'/../includes/functions.php';require_once __DIR__.'/../includes/csrf.php';
+$message='If that account exists, a reset link will be generated.';
+if($_SERVER['REQUEST_METHOD']==='POST'){csrf_verify();$email=trim((string)($_POST['email']??''));$stmt=db()->prepare('SELECT id FROM users WHERE email=?');$stmt->execute([$email]);$u=$stmt->fetch();if($u){$token=bin2hex(random_bytes(32));$hash=hash('sha256',$token);db()->prepare('INSERT INTO password_reset_tokens (user_id,token_hash,expires_at) VALUES (?,?,DATE_ADD(NOW(),INTERVAL 30 MINUTE))')->execute([(int)$u['id'],$hash]);$_SESSION['demo_reset_token']=$token;}}
+require_once __DIR__.'/../includes/header.php';?>
+<main class="auth-wrap"><form class="auth-card" method="post"><h1>Reset password</h1><div class="alert alert-success"><?=e($message)?></div><input type="hidden" name="csrf_token" value="<?=e(csrf_token())?>"><label>Email<input type="email" name="email" required></label><button class="btn btn-primary">Generate reset token</button><?php if(!empty($_SESSION['demo_reset_token'])):?><p class="notice">Demo reset token: <?=e($_SESSION['demo_reset_token'])?> — configure reset.php in this local demo.</p><?php endif?></form></main><?php require_once __DIR__.'/../includes/footer.php';?>

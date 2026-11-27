@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sql.gz
+*.dump
+*.bak
+*.log
+/uploads/*
+!/uploads/.htaccess
